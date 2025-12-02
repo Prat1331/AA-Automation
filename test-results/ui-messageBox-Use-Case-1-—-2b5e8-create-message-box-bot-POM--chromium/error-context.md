@@ -18,20 +18,20 @@
         - generic [ref=e25]:
           - generic [ref=e28]:
             - generic [ref=e31]: Username
-            - textbox [active] [ref=e35]
+            - textbox [active] [ref=e35]: pratham13.gera@gmail.com
           - generic [ref=e38]:
             - generic [ref=e41]: Password
             - generic [ref=e43]:
               - textbox [ref=e45]
               - button "" [ref=e48] [cursor=pointer]:
                 - generic [ref=e49]: 
-        - generic [ref=e54]:
+        - generic [ref=e54] [cursor=pointer]:
           - checkbox "Remember my username":
-            - checkbox "Remember my username Remember my username" [disabled]
+            - checkbox "Remember my username Remember my username"
           - generic [ref=e55]: Remember my username
         - generic [ref=e56]:
           - button "Log in" [ref=e60]:
             - generic "Log in" [ref=e62]
-          - button "Forgot password?" [ref=e66]:
+          - button "Forgot password?" [ref=e66] [cursor=pointer]:
             - generic [ref=e68]: Forgot password?
 ```
