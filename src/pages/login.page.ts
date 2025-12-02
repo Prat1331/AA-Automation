@@ -1,87 +1,60 @@
-// src/pages/login.page.ts
 import { Page, expect } from '@playwright/test';
 import dotenv from 'dotenv';
 dotenv.config();
 
 export class LoginPage {
   readonly page: Page;
-  constructor(page: Page) { this.page = page; }
 
-  async goto() {
-    const url = process.env.BASE_URL || '';
-    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
-    await this.page.waitForLoadState('domcontentloaded');
+  constructor(page: Page) {
+    this.page = page;
   }
 
-  // Try many fallbacks to find username input
-  private async findUsernameLocator() {
-    const candidates = [
-      // Accessible label (best)
-      () => this.page.getByLabel('Username').first(),
-      () => this.page.getByLabel('Email').first(),
-      // explicit attributes
-      () => this.page.locator('input[name="username"]').first(),
-      () => this.page.locator('input[id*="username"]').first(),
-      () => this.page.locator('input[placeholder*="Username"]').first(),
-      () => this.page.locator('input[placeholder*="Email"]').first(),
-      () => this.page.locator('input[type="email"]').first(),
-      // last resort: first text-like input in the login form
-      () => this.page.locator('form input[type="text"], form input[type="email"], form input:not([type])').first()
-    ];
+  async goto() {
+    // ALWAYS open explicit login page
+    await this.page.goto("https://community.cloud.automationanywhere.digital/#/auth/login", {
+      waitUntil: "domcontentloaded"
+    });
 
-    for (const fn of candidates) {
-      try {
-        const loc = fn();
-        if (await loc.count() > 0) return loc;
-      } catch (e) {
-        // ignore
-      }
-    }
-    return null;
+    // Wait for JS SPA to load the login form
+    await this.page.waitForSelector('text=Log in', { timeout: 20000 }).catch(() => {});
+    await this.page.waitForTimeout(2000); // give JS time to render final UI
   }
 
   async login(username: string, password: string) {
-    const usernameLoc = await this.findUsernameLocator();
-    if (!usernameLoc) {
-      // save artifact for debugging
-      const filePrefix = `debug-login-${Date.now()}`;
-      await this.page.screenshot({ path: `${filePrefix}.png`, fullPage: true }).catch(()=>{});
-      const html = await this.page.content();
-      // write html to file (Node fs)
-      const fs = await import('fs');
-      try { fs.writeFileSync(`${filePrefix}.html`, html); } catch (e) {}
-      throw new Error(`Username input not found. Screenshot & HTML saved as ${filePrefix}.png / ${filePrefix}.html`);
-    }
 
-    const passwordLoc = this.page.locator('input[name="password"], input[type="password"], input[id*="password"]').first();
-    const signInBtn = this.page.locator('button:has-text("Sign In"), button:has-text("Sign in"), button:has-text("Log in"), button:has-text("Log In")').first();
+    // Use roles & visible labels — MOST reliable for AA login page
+    const usernameField = this.page.getByRole('textbox', { name: 'Username' });
+    const passwordField = this.page.getByRole('textbox', { name: 'Password', exact: false });
 
-    // ensure visible then fill
-    await usernameLoc.waitFor({ state: 'visible', timeout: 15000 });
-    await usernameLoc.click({ force: true });
-    await usernameLoc.fill('');
-    await usernameLoc.type(username, { delay: 30 });
+    const loginButton = this.page.getByRole('button', { name: /log in/i });
 
-    await passwordLoc.waitFor({ state: 'visible', timeout: 15000 });
-    await passwordLoc.fill('');
-    await passwordLoc.type(password, { delay: 30 });
+    // Wait for fields
+    await usernameField.waitFor({ state: 'visible', timeout: 15000 });
 
-    await expect(signInBtn).toBeVisible({ timeout: 10000 });
-    await expect(signInBtn).toBeEnabled({ timeout: 10000 });
+    // Fill username
+    await usernameField.fill('');
+    await usernameField.type(username, { delay: 50 });
 
-    await signInBtn.click();
+    // Fill password
+    await passwordField.fill('');
+    await passwordField.type(password, { delay: 50 });
 
-    // Wait for either success or failure message
-    const dashboardIndicator = this.page.locator('text=Automation, text=Bots, nav >> text=Automation').first();
-    const loginError = this.page.locator('text=Either your username or your password is incorrect, text=Code: UM1110, .error, .alert');
+    // Click login
+    await loginButton.click();
 
-    // Wait for either one to appear (30s)
+    // Wait for dashboard OR error
+    const automationNav = this.page.getByText('Automation', { exact: false });
+    const errorMessage = this.page.getByText('Either your username or your password is incorrect', { exact: false });
+
     const result = await Promise.race([
-      dashboardIndicator.waitFor({ state: 'visible', timeout: 30000 }).then(() => 'ok').catch(()=>null),
-      loginError.waitFor({ state: 'visible', timeout: 30000 }).then(() => 'error').catch(()=>null),
+      automationNav.waitFor({ state: 'visible', timeout: 20000 }).then(() => 'ok').catch(() => null),
+      errorMessage.waitFor({ state: 'visible', timeout: 20000 }).then(() => 'bad').catch(() => null)
     ]);
 
-    if (result === 'error') throw new Error('Login failed: incorrect username/password.');
-    if (!result) throw new Error('Login timeout: no dashboard or error detected after sign-in.');
+    if (result === 'bad') throw new Error("❌ Login failed: Incorrect username or password");
+    if (!result) throw new Error("❌ Login timed out — Neither dashboard nor error detected");
+
+    // Confirm logged in
+    await expect(automationNav).toBeVisible();
   }
 }
