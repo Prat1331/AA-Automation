@@ -1,0 +1,48 @@
+# Page snapshot
+
+```yaml
+- generic [ref=e4]:
+  - banner
+  - generic [ref=e6]:
+    - generic [ref=e7]:
+      - img "Automation Anywhere"
+      - button " English " [ref=e10] [cursor=pointer]:
+        - generic:
+          - generic: 
+        - generic [ref=e12]: English
+        - generic:
+          - generic: 
+    - generic [ref=e16]:
+      - generic [ref=e17]: Log in
+      - generic [ref=e23]:
+        - generic [ref=e27]:
+          - banner [ref=e28]:
+            - generic [ref=e29]:
+              - generic [ref=e30]:
+                - img [ref=e31]
+                - generic [ref=e34]: 
+              - generic [ref=e35]: Either your username or your password is incorrect
+          - generic [ref=e36]:
+            - paragraph [ref=e37]: This may be due to a misspelling or because your Caps Lock is on. To continue, please retype your username and password.
+            - paragraph [ref=e38]: "Code: UM1110"
+        - generic [ref=e39]:
+          - generic [ref=e40]:
+            - generic [ref=e43]:
+              - generic [ref=e46]: Username
+              - textbox [ref=e50]: prath
+            - generic [ref=e53]:
+              - generic [ref=e56]: Password
+              - generic [ref=e58]:
+                - textbox [active] [ref=e60]
+                - button "" [ref=e63] [cursor=pointer]:
+                  - generic [ref=e64]: 
+          - generic [ref=e69] [cursor=pointer]:
+            - checkbox "Remember my username":
+              - checkbox "Remember my username Remember my username"
+            - generic [ref=e70]: Remember my username
+          - generic [ref=e71]:
+            - button "Log in" [ref=e75]:
+              - generic [ref=e77]: Log in
+            - button "Forgot password?" [ref=e81] [cursor=pointer]:
+              - generic [ref=e83]: Forgot password?
+```
