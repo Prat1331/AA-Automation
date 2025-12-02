@@ -8,68 +8,80 @@ export class LoginPage {
   constructor(page: Page) { this.page = page; }
 
   async goto() {
-    await this.page.goto(process.env.BASE_URL || '', { waitUntil: 'domcontentloaded' });
+    const url = process.env.BASE_URL || '';
+    await this.page.goto(url, { waitUntil: 'domcontentloaded' });
+    await this.page.waitForLoadState('domcontentloaded');
+  }
+
+  // Try many fallbacks to find username input
+  private async findUsernameLocator() {
+    const candidates = [
+      // Accessible label (best)
+      () => this.page.getByLabel('Username').first(),
+      () => this.page.getByLabel('Email').first(),
+      // explicit attributes
+      () => this.page.locator('input[name="username"]').first(),
+      () => this.page.locator('input[id*="username"]').first(),
+      () => this.page.locator('input[placeholder*="Username"]').first(),
+      () => this.page.locator('input[placeholder*="Email"]').first(),
+      () => this.page.locator('input[type="email"]').first(),
+      // last resort: first text-like input in the login form
+      () => this.page.locator('form input[type="text"], form input[type="email"], form input:not([type])').first()
+    ];
+
+    for (const fn of candidates) {
+      try {
+        const loc = fn();
+        if (await loc.count() > 0) return loc;
+      } catch (e) {
+        // ignore
+      }
+    }
+    return null;
   }
 
   async login(username: string, password: string) {
-    // Prefer the most specific selector available on the page.
-    const usernameSelectorCandidates = [
-      'input[name="username"]',
-      'input[id*="username"]',
-      'input[placeholder*="Username"]',
-      'input[placeholder*="Email"]',
-      'input[type="email"]'
-    ];
-
-    let usernameLocator = null;
-    for (const sel of usernameSelectorCandidates) {
-      const loc = this.page.locator(sel);
-      if (await loc.count() > 0) { usernameLocator = loc.first(); break; }
-    }
-    if (!usernameLocator) throw new Error('Username input not found.');
-
-    const passwordLocator = this.page.locator('input[name="password"], input[type="password"], input[id*="password"]').first();
-    const signInBtn = this.page.locator('button:has-text("Sign In"), button:has-text("Sign in"), button:has-text("Log in")').first();
-
-    // Wait and fill username
-    await usernameLocator.waitFor({ state: 'visible', timeout: 15000 });
-    await usernameLocator.click({ force: true });
-    await usernameLocator.fill('');                    // clear
-    await usernameLocator.fill(username);              // fill full username
-    // verify it filled
-    const val = await usernameLocator.inputValue();
-    if (!val || !val.includes(username.split('@')[0])) {
-      // fallback: type slowly if fill was unreliable
-      await usernameLocator.fill('');
-      await usernameLocator.type(username, { delay: 50 });
+    const usernameLoc = await this.findUsernameLocator();
+    if (!usernameLoc) {
+      // save artifact for debugging
+      const filePrefix = `debug-login-${Date.now()}`;
+      await this.page.screenshot({ path: `${filePrefix}.png`, fullPage: true }).catch(()=>{});
+      const html = await this.page.content();
+      // write html to file (Node fs)
+      const fs = await import('fs');
+      try { fs.writeFileSync(`${filePrefix}.html`, html); } catch (e) {}
+      throw new Error(`Username input not found. Screenshot & HTML saved as ${filePrefix}.png / ${filePrefix}.html`);
     }
 
-    // Fill password
-    await passwordLocator.waitFor({ state: 'visible', timeout: 15000 });
-    await passwordLocator.fill('');
-    await passwordLocator.fill(password);
+    const passwordLoc = this.page.locator('input[name="password"], input[type="password"], input[id*="password"]').first();
+    const signInBtn = this.page.locator('button:has-text("Sign In"), button:has-text("Sign in"), button:has-text("Log in"), button:has-text("Log In")').first();
 
-    // wait until sign-in button is enabled
+    // ensure visible then fill
+    await usernameLoc.waitFor({ state: 'visible', timeout: 15000 });
+    await usernameLoc.click({ force: true });
+    await usernameLoc.fill('');
+    await usernameLoc.type(username, { delay: 30 });
+
+    await passwordLoc.waitFor({ state: 'visible', timeout: 15000 });
+    await passwordLoc.fill('');
+    await passwordLoc.type(password, { delay: 30 });
+
     await expect(signInBtn).toBeVisible({ timeout: 10000 });
     await expect(signInBtn).toBeEnabled({ timeout: 10000 });
 
-    // Click sign in and wait for post-login UI (or error)
-    await Promise.all([
-      this.page.waitForResponse(resp => resp.url().includes('/auth') || resp.status() >= 200, { timeout: 20000 }).catch(() => {}),
-      signInBtn.click()
-    ]);
+    await signInBtn.click();
 
-    // Wait for some dashboard indicator, or detect failure message
-    const loginError = this.page.locator('text=Either your username or your password is incorrect, text=Code: UM1110, .error, .alert');
+    // Wait for either success or failure message
     const dashboardIndicator = this.page.locator('text=Automation, text=Bots, nav >> text=Automation').first();
+    const loginError = this.page.locator('text=Either your username or your password is incorrect, text=Code: UM1110, .error, .alert');
 
-    // Wait either for dashboard or for error
-    const ok = await Promise.race([
-      dashboardIndicator.waitFor({ state: 'visible', timeout: 15000 }).then(() => true).catch(() => false),
-      loginError.waitFor({ state: 'visible', timeout: 15000 }).then(() => false).catch(() => false)
+    // Wait for either one to appear (30s)
+    const result = await Promise.race([
+      dashboardIndicator.waitFor({ state: 'visible', timeout: 30000 }).then(() => 'ok').catch(()=>null),
+      loginError.waitFor({ state: 'visible', timeout: 30000 }).then(() => 'error').catch(()=>null),
     ]);
 
-    if (!ok) throw new Error('Login failed or timed out. Check credentials or page flow.');
-    if (await loginError.isVisible().catch(() => false)) throw new Error('Login failed: incorrect username/password.');
+    if (result === 'error') throw new Error('Login failed: incorrect username/password.');
+    if (!result) throw new Error('Login timeout: no dashboard or error detected after sign-in.');
   }
 }
