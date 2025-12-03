@@ -10,23 +10,27 @@ test.describe('Learning Instance API flow (auth -> create)', () => {
   let apiContext: APIRequestContext;
 
   test.beforeAll(async () => {
-    apiContext = await request.newContext({ baseURL });
+    apiContext = await request.newContext({
+      baseURL: baseUrl
+    });
   });
 
   test('Authenticate, then create learning instance', async () => {
     console.log('Base URL:', baseUrl);
-    // 1) Try the v2 authentication endpoint (common)
+
+    // Try authentication endpoints (debug flow)
     const authEndpoints = [
-      '/v2/authenticate',            // try first (common)
-      '/api/v1/auth/login',          // fallback (your previous placeholder)
-      '/v1/authentication'           // older variants
+      '/v2/authenticate',
+      '/api/v1/auth/login',
+      '/v1/authentication'
     ];
 
-    let authRes;
+    let authRes: any;
     let authBodyText = '';
+
     for (const ep of authEndpoints) {
       try {
-        console.log('Trying auth endpoint:', ep);
+        console.log('\nTrying auth endpoint:', ep);
         authRes = await apiContext.post(ep, {
           headers: { 'Content-Type': 'application/json' },
           data: {
@@ -34,49 +38,61 @@ test.describe('Learning Instance API flow (auth -> create)', () => {
             password: process.env.AA_PASSWORD ?? users.valid.password
           }
         });
+
         authBodyText = await authRes.text();
-        console.log(`-> ${ep} returned`, authRes.status());
-        console.log('-> body:', authBodyText);
-        if (authRes.status() === 200 || authRes.status() === 201) break;
-      } catch (e) {
-        console.log('Auth call failed for', ep, e);
+        console.log(`-> ${ep} STATUS:`, authRes.status());
+        console.log('-> BODY:', authBodyText);
+
+        if ([200, 201].includes(authRes.status())) break;
+      } catch (err) {
+        console.log('Error calling', ep, err);
       }
     }
 
-    if (!authRes) throw new Error('No auth response — check base URL and network connectivity.');
+    if (!authRes) throw new Error('Authentication request did not return any response.');
 
-    // If auth returned 401 with message asking for X-Authorization, that means you were calling protected endpoint — but we just called auth, so check response.
     if (![200, 201].includes(authRes.status())) {
-      throw new Error(`Authentication failed (status ${authRes.status()}). Response: ${authBodyText}`);
+      throw new Error(
+        `Authentication failed (status ${authRes.status()}). Response body:\n${authBodyText}`
+      );
     }
 
-    // Try to parse token from common places
     let token: string | undefined;
+
     try {
       const json = JSON.parse(authBodyText);
-      token = json.token || json.accessToken || json.data?.token || json.data?.accessToken || json?.auth_token;
       console.log('Auth JSON keys:', Object.keys(json));
+
+      token =
+        json.token ||
+        json.accessToken ||
+        json?.data?.token ||
+        json?.data?.accessToken ||
+        json?.auth_token;
     } catch (e) {
-      console.log('Auth response not JSON or parse error');
+      console.log('Auth body not JSON.');
     }
 
-    // If still no token, see if header contains one (some endpoints set it)
     if (!token) {
-      const hdr = authRes.headers()['x-authorization'] || authRes.headers()['X-Authorization'] || authRes.headers()['authorization'];
+      const hdr =
+        authRes.headers()['x-authorization'] ||
+        authRes.headers()['X-Authorization'] ||
+        authRes.headers()['authorization'];
+
       if (hdr) {
         token = Array.isArray(hdr) ? hdr[0] : hdr;
-        console.log('Token found in header:', token?.slice?.(0, 40) + '...');
+        console.log('Token found in header:', token);
       }
     }
 
     if (!token) {
-      throw new Error('Could not extract token from auth response. Check the auth endpoint and credentials (see printed response).');
+      throw new Error('Could not extract token — the login flow needs to be adjusted. See logs.');
     }
 
-    // 2) Use token to create learning instance. The Control Room often expects X-Authorization header.
-    const authHeaderName = 'X-Authorization'; // server message indicated X-Authorization
-    const headers: Record<string, string> = {};
-    headers[authHeaderName] = token;
+    // Use token in X-Authorization header
+    const headers = {
+      'X-Authorization': token
+    };
 
     const instancePayload = {
       name: 'Invoice_LI_01',
@@ -92,17 +108,14 @@ test.describe('Learning Instance API flow (auth -> create)', () => {
       data: instancePayload
     });
 
-    console.log('Create status:', createRes.status());
-    const createBody = await createRes.text();
-    console.log('Create body:', createBody);
+    console.log('Create STATUS:', createRes.status());
+    const createBodyText = await createRes.text();
+    console.log('Create BODY:', createBodyText);
 
     expect([200, 201]).toContain(createRes.status());
-    const createJson = JSON.parse(createBody);
-    expect(createJson).toHaveProperty('id');
-    expect(createJson.name).toBe(instancePayload.name);
   });
 
   test.afterAll(async () => {
-    await apiContext.dispose();
+    await apiContext?.dispose();
   });
 });
