@@ -4,8 +4,12 @@ export class BasePage {
   readonly page: Page;
   constructor(page: Page) { this.page = page; }
 
-  async goto(url: string) {
-    await this.page.goto(url);
+  async goto(url?: string) {
+    const targetUrl = url ?? process.env.AA_BASE_URL;
+    if (!targetUrl) {
+      throw new Error('Provide a URL or set AA_BASE_URL to navigate');
+    }
+    await this.page.goto(targetUrl);
   }
 
   async click(selector: string) {

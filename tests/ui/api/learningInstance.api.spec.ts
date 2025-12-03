@@ -1,13 +1,18 @@
-import { test, expect, request } from '@playwright/test';
-import users from '../../fixtures/users.json';
+import { test, expect, request, APIRequestContext } from '@playwright/test';
+import dotenv from 'dotenv';
+dotenv.config();
+
+import users from '../../../fixtures/users.json';
+
+const baseUrl = process.env.AA_BASE_URL;
+test.skip(!baseUrl, 'Set AA_BASE_URL to run learning instance API tests');
 
 test.describe('Learning Instance API flow', () => {
-  let apiContext;
+  let apiContext: APIRequestContext;
 
-  test.beforeAll( async ({ playwright }) => {
+  test.beforeAll(async () => {
     apiContext = await request.newContext({
-      baseURL: process.env.AA_BASE_URL,
-      // optionally add headers
+      baseURL: baseUrl
     });
   });
 
@@ -16,7 +21,7 @@ test.describe('Learning Instance API flow', () => {
     const loginRes = await apiContext.post('/api/v1/auth/login', {
       data: { username: users.valid.username, password: users.valid.password }
     });
-    expect(loginRes.status()).toBeOneOf([200, 201]);
+    expect([200, 201]).toContain(loginRes.status());
     const tokenBody = await loginRes.json();
     expect(tokenBody).toHaveProperty('token');
 
@@ -37,7 +42,7 @@ test.describe('Learning Instance API flow', () => {
       data: instancePayload
     });
 
-    expect(createRes.status()).toBeOneOf([200, 201]);
+    expect([200, 201]).toContain(createRes.status());
     const body = await createRes.json();
     expect(body).toHaveProperty('id');
     expect(body.name).toBe(instancePayload.name);
@@ -45,6 +50,6 @@ test.describe('Learning Instance API flow', () => {
   });
 
   test.afterAll(async () => {
-    await apiContext.dispose();
+    await apiContext?.dispose();
   });
 });

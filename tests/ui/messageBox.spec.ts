@@ -6,6 +6,10 @@ import { LoginPage } from '../../src/pages/login.page';
 import { AutomationPage } from '../../src/pages/automation.page';
 import { MessageBotPage } from '../../src/pages/messageBot.page';
 
+const requiredEnv = ['AA_BASE_URL', 'USERNAME', 'PASSWORD'];
+const missingEnv = requiredEnv.filter((key) => !process.env[key]);
+test.skip(missingEnv.length > 0, `Missing env vars: ${missingEnv.join(', ')}`);
+
 test.describe('Use Case 1 — Message Box Task', () => {
   test('create message box bot (POM)', async ({ page }) => {
     const login = new LoginPage(page);

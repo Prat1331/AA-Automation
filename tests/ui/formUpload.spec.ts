@@ -1,8 +1,13 @@
 import { test, expect } from '@playwright/test';
-import { LoginPage } from '../../pages/loginPage';
-import { AutomationMenuPage } from '../../pages/automationMenuPage';
-import { FormBuilderPage } from '../../pages/formBuilderPage';
+import dotenv from 'dotenv';
+dotenv.config();
+
+import { LoginPage } from '../../src/pages/login.page';
+import { AutomationMenuPage } from '../../src/pages/automationMenuPage';
+import { FormBuilderPage } from '../../src/pages/formBuilderPage';
 import users from '../../fixtures/users.json';
+
+test.skip(!process.env.AA_BASE_URL, 'Set AA_BASE_URL to run UI form tests');
 
 test('Create Form with File Upload - UI', async ({ page }) => {
   const login = new LoginPage(page);
