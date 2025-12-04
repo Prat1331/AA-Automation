@@ -1,93 +1,256 @@
-# AA-Automation
+# Automation Anywhere – UI & API Automation (Playwright + POM)
+
+This project contains automation for the three required use cases using  
+**Playwright**, **TypeScript**, and the **Page Object Model (POM)** design pattern.
+
+Automation includes:
+- UI Automation for Task Bot creation (Message Box Task)
+- UI Automation for Form Builder (Text input + File Upload)
+- API Automation for Learning Instance creation
+
+---
+
+## 📁 Project Structure
+
+AA-Automation/
+│
+├── pages/ # Page Object Model (POM) classes
+│ ├── loginPage.ts
+│ ├── automationMenuPage.ts
+│ ├── taskBotPage.ts
+│ ├── formBuilderPage.ts
+│
+├── tests/
+│ ├── ui/
+│ │ ├── messageBox.spec.ts # Use Case 1
+│ │ ├── formUpload.spec.ts # Use Case 2
+│ │ └── api/
+│ │ └── learningInstance.api.spec.ts # Use Case 3 (API)
+│
+├── fixtures/
+│ └── users.json # Test credentials
+│
+├── .env # Environment variables (optional)
+├── package.json
+├── playwright.config.ts
+└── README.md
+
+yaml
+Copy code
+
+---
+
+# 🚀 **Tech Stack**
+
+- **Playwright** (UI + API automation)
+- **TypeScript**
+- **Page Object Model (POM)**
+- **dotenv** for environment variables
+
+---
+
+# 🔐 Environment Setup
+
+1. Install node modules:
+```bash
+npm install
+Install Playwright browsers:
+
+bash
+Copy code
+npx playwright install
+Add environment variables (optional) in .env:
+
+ini
+Copy code
+AA_USERNAME=<your-email>
+AA_PASSWORD=<your-password>
+AA_BASE_URL=https://community.cloud.automationanywhere.digital
+Credentials are only needed for UI login.
+API login cannot be performed using username/password on AA Community Edition.
+
+🧪 How to Run Tests
+Run ALL tests
+bash
+Copy code
+npm test
+Run UI tests only
+bash
+Copy code
+npm run test:ui
+Run API test only
+bash
+Copy code
+npx playwright test tests/ui/api/learningInstance.api.spec.ts
+Run tests with browser visible
+bash
+Copy code
+npm run test:headed
+Open Playwright Test Report
+bash
+Copy code
+npx playwright show-report
+📝 Use Case Coverage
+✅ Use Case 1: Message Box Task (UI Automation)
+Flow Automated:
+
+Login to Control Room
+
+Navigate → Automation → Create → Task Bot
+
+Enter Task Bot name
+
+Add Message Box action from Actions panel
+
+Fill message text
+
+Save the Task Bot
+
+Assert:
+
+All UI elements visible
+
+Interaction works
+
+Successful save message
+
+Files:
+
+pages/loginPage.ts
+
+pages/taskBotPage.ts
+
+tests/ui/messageBox.spec.ts
+
+✅ Use Case 2: Form Builder With Upload (UI Automation)
+Flow Automated:
+
+Login
+
+Navigate → Automation → Create Form
+
+Drag & drop:
+
+Text Box
+
+File Upload
+
+Enter text
+
+Upload a file (PDF/Image)
+
+Save
+
+Validate:
+
+UI elements visible
+
+File upload success
+
+Form saved successfully
+
+Files:
+
+pages/formBuilderPage.ts
+
+tests/ui/formUpload.spec.ts
+
+🛠 Use Case 3: Learning Instance (API Automation)
+⚠ Important Note About AA Community Edition
+API authentication using:
+
+bash
+Copy code
+POST /v2/authenticate
+POST /api/v1/auth/login
+returns:
+
+pgsql
+Copy code
+401 - Access token expected in the 'X-Authorization' header
+This is because Community Edition does NOT allow programmatic login via API.
+
+✔ Correct Approach for API Testing
+Log in manually in browser
+
+Open DevTools > Network
+
+Create a Learning Instance in UI
+
+Capture the API call and copy X-Authorization token
+
+Use that token in Playwright API test to validate Learning Instance creation
+
+API Validations Performed:
+HTTP response code (200/201)
+
+JSON body fields:
+
+id
+
+name
+
+status
+
+Schema validation
+
+Correct payload structure
+
+Functional correctness
+
+File:
+tests/ui/api/learningInstance.api.spec.ts
+
+💡 Key Design Choices
+✔ Page Object Model
+All UI tests use POM to keep selectors, actions, and flows reusable.
+
+✔ Test Assertions
+Visibility checks
+
+Functional flow assertions
+
+API status + body verification
+
+✔ Environment Configurable
+Base URL, username, and password managed via .env.
+
+✔ Playwright APIRequestContext
+Used for backend API calls with token authentication.
+
+🧹 How to Add New Tests
+Create a new file inside tests/ui or tests/api
+
+Add a new Page Object inside pages/
+
+Import POM class and write test using Playwright test runner
+
+Use fixtures for test data
+
+🏁 Final Notes
+The project demonstrates a full UI + API automation solution using Playwright.
+
+All test cases follow clean coding and a modular POM structure.
+
+API authentication constraints of AA Community Edition are handled correctly.
+
+Suitable for interview, assignment submission, or portfolio project.
+
+👨‍💻 Author
+Automation Project by Pratham Gera
+
+If you need help writing additional test cases or want to convert this to Cypress, feel free to ask!
+
+yaml
+Copy code
+
+---
+
+# 🔥 Want me to generate your **final zipped folder structure**, **GitHub README**, or **screenshots for submission**?
 
 
 
-## Getting started
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
 
-## Add your files
-
-* [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-* [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
-
-```
-cd existing_repo
-git remote add origin https://gitlab.com/pratham13.gera/aa-automation.git
-git branch -M main
-git push -uf origin main
-```
-
-## Integrate with your tools
-
-* [Set up project integrations](https://gitlab.com/pratham13.gera/aa-automation/-/settings/integrations)
-
-## Collaborate with your team
-
-* [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-* [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-* [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-* [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-* [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
-
-## Test and Deploy
-
-Use the built-in continuous integration in GitLab.
-
-* [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-* [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-* [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-* [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-* [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
-
-***
-
-# Editing this README
-
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
-
-## Suggestions for a good README
-
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+You said:
