@@ -91,36 +91,30 @@ bash
 Copy code
 npx playwright show-report
 📝 Use Case Coverage
+
 ✅ Use Case 1: Message Box Task (UI Automation)
 Flow Automated:
 
 Login to Control Room
-
 Navigate → Automation → Create → Task Bot
-
 Enter Task Bot name
-
 Add Message Box action from Actions panel
-
 Fill message text
-
 Save the Task Bot
 
 Assert:
-
 All UI elements visible
-
 Interaction works
-
 Successful save message
 
 Files:
 
 pages/loginPage.ts
-
 pages/taskBotPage.ts
-
 tests/ui/messageBox.spec.ts
+
+<img width="1859" height="882" alt="Screenshot 2025-12-05 010723" src="https://github.com/user-attachments/assets/1db5d83f-bf74-4208-aa8e-3b7e7c057075" />
+
 
 ✅ Use Case 2: Form Builder With Upload (UI Automation)
 Flow Automated:
@@ -128,32 +122,24 @@ Flow Automated:
 Login
 
 Navigate → Automation → Create Form
-
 Drag & drop:
-
 Text Box
-
 File Upload
-
 Enter text
-
 Upload a file (PDF/Image)
-
 Save
 
 Validate:
-
 UI elements visible
-
 File upload success
-
 Form saved successfully
 
 Files:
-
 pages/formBuilderPage.ts
-
 tests/ui/formUpload.spec.ts
+
+<img width="1848" height="878" alt="Screenshot 2025-12-05 010817" src="https://github.com/user-attachments/assets/9a1ca02f-e8de-463e-8528-9c2563b71ab5" />
+<img width="1217" height="703" alt="Screenshot 2025-12-03 113637" src="https://github.com/user-attachments/assets/29ddf2ea-61bc-4853-be22-6f7a9b0debc7" />
 
 🛠 Use Case 3: Learning Instance (API Automation)
 ⚠ Important Note About AA Community Edition
@@ -174,28 +160,19 @@ This is because Community Edition does NOT allow programmatic login via API.
 Log in manually in browser
 
 Open DevTools > Network
-
 Create a Learning Instance in UI
-
 Capture the API call and copy X-Authorization token
-
 Use that token in Playwright API test to validate Learning Instance creation
 
 API Validations Performed:
 HTTP response code (200/201)
 
 JSON body fields:
-
 id
-
 name
-
 status
-
 Schema validation
-
 Correct payload structure
-
 Functional correctness
 
 File:
@@ -207,9 +184,7 @@ All UI tests use POM to keep selectors, actions, and flows reusable.
 
 ✔ Test Assertions
 Visibility checks
-
 Functional flow assertions
-
 API status + body verification
 
 ✔ Environment Configurable
@@ -220,37 +195,15 @@ Used for backend API calls with token authentication.
 
 🧹 How to Add New Tests
 Create a new file inside tests/ui or tests/api
-
 Add a new Page Object inside pages/
-
 Import POM class and write test using Playwright test runner
-
 Use fixtures for test data
 
 🏁 Final Notes
 The project demonstrates a full UI + API automation solution using Playwright.
-
 All test cases follow clean coding and a modular POM structure.
-
 API authentication constraints of AA Community Edition are handled correctly.
-
 Suitable for interview, assignment submission, or portfolio project.
 
 👨‍💻 Author
 Automation Project by Pratham Gera
-
-If you need help writing additional test cases or want to convert this to Cypress, feel free to ask!
-
-yaml
-Copy code
-
----
-
-# 🔥 Want me to generate your **final zipped folder structure**, **GitHub README**, or **screenshots for submission**?
-
-
-
-
-
-
-You said:
